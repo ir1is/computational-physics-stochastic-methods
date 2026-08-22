@@ -6,6 +6,16 @@ The repository follows the complete workflow:
 
 **physical problem -> mathematical model -> numerical method -> implementation -> validation -> uncertainty analysis -> performance analysis -> interpretation**
 
+## Projects
+
+| Project | Physics | Numerical method |
+| --- | --- | --- |
+| [Monte Carlo Integration and Variance Reduction](projects/monte_carlo_integration/) | Numerical integration, stochastic estimation | Uniform Monte Carlo, importance sampling, convergence analysis |
+| Random Walks and Diffusion | Diffusion, stochastic processes | Random walks, probability distributions, statistical analysis |
+| Radioactive Decay | Nuclear decay, stochastic processes | Monte Carlo simulation, analytical comparison |
+| Classical Particle Simulation | Interacting particle systems, statistical mechanics | Metropolis sampling, Lennard-Jones potential, periodic boundaries |
+| Variational Monte Carlo | Quantum mechanics, variational principle | Metropolis sampling, VMC, numerical quadrature |
+
 ## Monte Carlo Integration and Importance Sampling
 
 The first completed module studies the integral
