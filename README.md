@@ -107,7 +107,7 @@ A log-log fit gives approximately:
 The numerical implementation is separated from experiment orchestration and analysis:
 
 - `src/stochastic_physics/` - reusable numerical algorithms
-- `experiments/` - reproducible experiment and benchmark scripts
+- `projects/` - runnable computational-physics projects
 - `tests/` - numerical and physical validation
 - `results/` - reproducible benchmark data
 - `figures/` - generated scientific visualizations
