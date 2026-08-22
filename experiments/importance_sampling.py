@@ -1,58 +1,129 @@
+import argparse
+import csv
+from pathlib import Path
+
 import numpy as np
-import time
 
-def f(x):
-    return np.exp(-x**2)
+from stochastic_physics.integration import (
+    exact_integral,
+    importance_monte_carlo,
+    uniform_monte_carlo,
+)
 
 
-# UNIFORM p(x)=1
-def mc_uniform(N):
-    start = time.time()
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Compare uniform Monte Carlo integration with importance sampling."
+    )
 
-    x = np.random.rand(N)
-    values = f(x)
+    parser.add_argument(
+        "--n-uniform",
+        type=int,
+        default=5_000_000,
+    )
 
-    Fn = np.mean(values)
-    sigma = np.std(values)
+    parser.add_argument(
+        "--n-importance",
+        type=int,
+        default=400_000,
+    )
 
-    t = time.time() - start
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=2026,
+    )
 
-    return Fn, sigma, sigma/np.sqrt(N), t
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("results/importance_sampling_single_run.csv"),
+    )
 
-# IMPORTANCE SAMPLING
-def mc_importance(N):
-    start = time.time()
+    args = parser.parse_args()
 
-    # generiranje x
-    r = np.random.rand(N)
-    x = -np.log(1 - r*(1 - np.exp(-1)))   # ✔ ispravno
+    seed_sequence = np.random.SeedSequence(args.seed)
+    uniform_seed, importance_seed = seed_sequence.spawn(2)
 
-    A = np.e / (np.e - 1)
-    p = A * np.exp(-x)
+    rng_uniform = np.random.default_rng(uniform_seed)
+    rng_importance = np.random.default_rng(importance_seed)
 
-    values = f(x)/p
+    uniform = uniform_monte_carlo(
+        args.n_uniform,
+        rng_uniform,
+    )
 
-    Fn = np.mean(values)
-    sigma = np.std(values)
+    importance = importance_monte_carlo(
+        args.n_importance,
+        rng_importance,
+    )
 
-    t = time.time() - start
+    exact = exact_integral()
 
-    return Fn, sigma, sigma/np.sqrt(N), t
+    args.output.parent.mkdir(parents=True, exist_ok=True)
 
-# -----------------------------
-# RUN
-# -----------------------------
-N1 = int(5e6)
-N2 = int(4e5)
+    rows = [
+        {
+            "method": "uniform",
+            "N": uniform.n_samples,
+            "estimate": uniform.estimate,
+            "sample_std": uniform.sample_std,
+            "standard_error": uniform.standard_error,
+            "absolute_error": abs(uniform.estimate - exact),
+            "runtime_s": uniform.runtime_s,
+        },
+        {
+            "method": "importance",
+            "N": importance.n_samples,
+            "estimate": importance.estimate,
+            "sample_std": importance.sample_std,
+            "standard_error": importance.standard_error,
+            "absolute_error": abs(importance.estimate - exact),
+            "runtime_s": importance.runtime_s,
+        },
+    ]
 
-Fn1, s1, e1, t1 = mc_uniform(N1)
-Fn2, s2, e2, t2 = mc_importance(N2)
+    with args.output.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=rows[0].keys(),
+        )
+        writer.writeheader()
+        writer.writerows(rows)
 
-# spremanje u datoteku
-with open("MC_python.txt", "w") as f:
-    f.write("              p(x)=1           p(x)=Ae^-x\n")
-    f.write(f"N           {N1}           {N2}\n")
-    f.write(f"Fn          {Fn1:.6f}       {Fn2:.6f}\n")
-    f.write(f"sigma       {s1:.6f}       {s2:.6f}\n")
-    f.write(f"sigma/sqrtN {e1:.6f}       {e2:.6f}\n")
-    f.write(f"time        {t1:.3f}       {t2:.3f}\n")
+    variance_reduction = uniform.sample_std**2 / importance.sample_std**2
+    sample_reduction = uniform.n_samples / importance.n_samples
+    speedup = uniform.runtime_s / importance.runtime_s
+
+    print(f"Exact integral: {exact:.10f}")
+    print()
+
+    print(
+        f"{'method':<14}"
+        f"{'N':>12}"
+        f"{'estimate':>14}"
+        f"{'std':>14}"
+        f"{'std error':>14}"
+        f"{'runtime [s]':>14}"
+    )
+
+    for row in rows:
+        print(
+            f"{row['method']:<14}"
+            f"{row['N']:>12d}"
+            f"{row['estimate']:>14.8f}"
+            f"{row['sample_std']:>14.8f}"
+            f"{row['standard_error']:>14.8f}"
+            f"{row['runtime_s']:>14.6f}"
+        )
+
+    print()
+    print(f"Variance reduction factor : {variance_reduction:.2f}x")
+    print(f"Sample reduction factor   : {sample_reduction:.2f}x")
+    print(f"Single-run runtime ratio  : {speedup:.2f}x")
+    print()
+    print(f"Results saved to: {args.output}")
+
+
+if __name__ == "__main__":
+    main()
