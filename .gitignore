@@ -10,3 +10,8 @@ venv/
 
 .DS_Store
 Thumbs.db
+# Generated package metadata
+*.egg-info/
+
+# Local editor settings
+.vscode/
