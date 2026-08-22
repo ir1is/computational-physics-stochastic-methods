@@ -1,4 +1,3 @@
-@'
 # Computational Physics - Stochastic Methods
 
 A scientific-computing portfolio exploring stochastic and numerical methods in physics with Python.
