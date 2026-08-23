@@ -3,7 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from stochastic_physics.random_walk import (
+from projects.random_walk_diffusion.random_walk import (
     estimate_diffusion_coefficient,
     simulate_random_walk_2d,
 )
@@ -37,11 +37,12 @@ def main() -> None:
     ) / theoretical_diffusion_coefficient
 
 
-    figure_dir = Path("figures/random_walk_diffusion")
-    result_dir = Path("results/random_walk_diffusion")
+    project_dir = Path(__file__).resolve().parent
 
-    figure_dir.mkdir(parents=True, exist_ok=True)
-    result_dir.mkdir(parents=True, exist_ok=True)
+    figure_dir = project_dir / "figures"
+    result_dir = project_dir / "results"
+
+    
 
     output = np.column_stack(
         (

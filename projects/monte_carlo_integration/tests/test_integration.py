@@ -1,6 +1,6 @@
 import numpy as np
 
-from stochastic_physics.integration import (
+from projects.monte_carlo_integration.integration import (
     exact_integral,
     importance_monte_carlo,
     sample_truncated_exponential,

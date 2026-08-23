@@ -4,12 +4,13 @@ from pathlib import Path
 
 import numpy as np
 
-from stochastic_physics.integration import (
+from projects.monte_carlo_integration.integration import (
     exact_integral,
     importance_monte_carlo,
     uniform_monte_carlo,
 )
 
+PROJECT_DIR = Path(__file__).resolve().parent
 
 def main() -> None:
     parser = argparse.ArgumentParser(
@@ -37,8 +38,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("results/importance_sampling_single_run.csv"),
-    )
+        default=PROJECT_DIR / "results" / "importance_sampling_single_run.csv",    )
 
     args = parser.parse_args()
 

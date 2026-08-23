@@ -1,6 +1,6 @@
 import numpy as np
 
-from stochastic_physics.random_walk import (
+from projects.random_walk_diffusion.random_walk import (
     estimate_diffusion_coefficient,
     simulate_random_walk_2d,
 )

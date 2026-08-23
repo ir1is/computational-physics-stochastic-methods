@@ -6,7 +6,7 @@ from statistics import median
 import matplotlib.pyplot as plt
 import numpy as np
 
-from stochastic_physics.integration import (
+from projects.monte_carlo_integration.integration import (
     exact_integral,
     importance_monte_carlo,
     integrand,
@@ -14,6 +14,7 @@ from stochastic_physics.integration import (
     uniform_monte_carlo,
 )
 
+PROJECT_DIR = Path(__file__).resolve().parent
 
 def percentile(values: list[float], q: float) -> float:
     return float(np.quantile(np.asarray(values), q))
@@ -33,12 +34,11 @@ def main() -> None:
     parser.add_argument(
         "--results-dir",
         type=Path,
-        default=Path("results"),
-    )
+        default=PROJECT_DIR / "results",)
     parser.add_argument(
         "--figures-dir",
         type=Path,
-        default=Path("figures/importance_sampling"),
+        default=PROJECT_DIR / "figures",
     )
 
     args = parser.parse_args()
